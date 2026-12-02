@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI CARD MASTER PRO — V RAJ Tech</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+<style>
+body { margin: 0; padding: 0; background: #050505; }
+#acm-root, #acm-root * { box-sizing: border-box; font-family: Arial, sans-serif; }
+#acm-root {
+  background: #050505;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.3;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+#acm-root.acm-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 999999 !important;
+  overflow: auto !important;
+  padding: 6px !important;
+}
+#acm-root .app {
+  width: min(1340px, 99%);
+  margin: 0 auto;
+  border: 1px solid #333;
+  background: #090909;
+  min-height: calc(100vh - 14px);
+  display: flex;
+  flex-direction: column;
+}
+#acm-root .topline {
+  min-height: 28px;
+  background: #191919;
+  color: #ddd;
+  padding: 4px 10px;
+  font-size: 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#acm-root .top-right-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#acm-root .user-badge { color: #69f0ae; font-weight: bold; font-size: 11px; }
+#acm-root .header {
+  height: 36px;
+  background: linear-gradient(90deg,#d800a8,#ff42c9,#d800a8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px #7c0061;
+  color: #fff;
+}
+#acm-root .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 7px;
+  background: #090909;
+  border-bottom: 1px solid #333;
+}
+#acm-root button {
+  background: linear-gradient(#ff4ad1,#d500a6);
+  border: 1px solid #ff8ce2;
+  color: #fff;
+  border-radius: 12px;
+  padding: 5px 10px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 11px;
+  box-shadow: 0 0 4px #e600ae;
+  margin: 0;
+  line-height: 1.2;
+}
+#acm-root button:hover { filter: brightness(1.2); }
+#acm-root button:disabled { opacity: .4; cursor: default; }
+#acm-root button.active { background: linear-gradient(#00c853,#007e33); border-color: #69f0ae; box-shadow: 0 0 6px #00e676; }
+#acm-root button.save-fetch-btn { background: linear-gradient(#ff9800,#e65100); border-color: #ffcc80; box-shadow: 0 0 5px #ff6d00; }
+#acm-root button.nav-pdf-btn { background: linear-gradient(#2979ff,#1565c0); border-color: #82b1ff; box-shadow: 0 0 4px #2962ff; }
+#acm-root .ration-btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+#acm-root .ration-btn { background: linear-gradient(#00b0ff,#0069c0); border: 1px solid #80d8ff; box-shadow: 0 0 4px #0091ea; padding: 6px 4px; font-size: 11px; border-radius: 8px; }
+#acm-root .ration-type-btn { background: #263238; border: 1px solid #78909c; box-shadow: none; border-radius: 8px; padding: 5px 10px; }
+
+#acm-root .ration-frame-wrap { flex: 1; width: 100%; background: #fff; border-radius: 6px; overflow: hidden; border: 1px solid #444; min-height: 460px; }
+#acm-root #rationIframe { width: 100%; height: 100%; min-height: 460px; border: none; display: block; background: #fff; }
+#acm-root .ration-type-btn.active { background: linear-gradient(#ff9800,#e65100); border-color: #ffcc80; box-shadow: 0 0 5px #ff6d00; }
+#acm-root .fs-toggle-btn { background: #333; border: 1px solid #777; box-shadow: none; padding: 3px 9px; font-size: 10px; border-radius: 6px; }
+#acm-root .admin-btn { background: linear-gradient(#ff9800,#e65100); border: 1px solid #ffcc80; box-shadow: none; padding: 3px 9px; font-size: 10px; border-radius: 6px; }
+#acm-root .logout-btn { background: #8e1c1c; border: 1px solid #e57373; box-shadow: none; padding: 3px 9px; font-size: 10px; border-radius: 6px; }
+#acm-root .pdf-nav-wrap { display: inline-flex; align-items: center; gap: 4px; background: #121826; border: 1px solid #448aff; border-radius: 12px; padding: 2px 6px; }
+#acm-root .pdf-counter { font-size: 11px; font-weight: bold; color: #82b1ff; min-width: 54px; text-align: center; }
+#acm-root .pwd-wrap { display: inline-flex; align-items: center; gap: 5px; background: #1a0a14; border: 1px solid #ff8ce2; border-radius: 12px; padding: 2px 8px; }
+#acm-root .pwd-wrap label { margin: 0; font-weight: bold; color: #fff; font-size: 11px; }
+#acm-root .pwd-wrap input { width: 95px; background: #3a0d0d; border: 1px solid #ff8ce2; color: #fff; padding: 3px 6px; border-radius: 4px; font-size: 11px; }
+#acm-root .inline-select { background: #fff; color: #000; border: 1px solid #ff8ce2; border-radius: 6px; padding: 4px 6px; font-weight: bold; font-size: 11px; width: auto !important; cursor: pointer; }
+
+#acm-root .bg-options-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 14px; background: #101010; border-bottom: 1px solid #333; }
+#acm-root .bg-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#acm-root .bg-title { color: #ff63d6; font-weight: bold; font-size: 11px; }
+#acm-root .bg-radio { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: bold; font-size: 12px; color: #fff; user-select: none; margin: 0; }
+#acm-root .bg-radio input[type="radio"] { accent-color: #ff48d1; width: 15px; height: 15px; cursor: pointer; margin: 0; }
+#acm-root .autofetch-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+#acm-root .main { display: grid; grid-template-columns: minmax(0,1fr) 255px; gap: 8px; padding: 8px; flex: 1; }
+#acm-root .left { min-width: 0; }
+
+#acm-root .preview-wrapper { display: grid; grid-template-columns: 84px 1fr 1fr 84px; gap: 6px; align-items: stretch; }
+#acm-root .arrow-pad { background: #111; border: 1px solid #444; border-radius: 6px; padding: 5px 4px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; }
+#acm-root .arrow-pad .pad-label { font-size: 9px; color: #ff63d6; font-weight: bold; text-align: center; }
+#acm-root .pad-sub { font-size: 8px; color: #aaa; text-transform: uppercase; margin-top: 2px; }
+#acm-root .arrow-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 100%; }
+#acm-root .arrow-btn { background: #fff; color: #000; border: 1px solid #999; border-radius: 4px; padding: 4px 0; font-size: 14px; font-weight: bold; line-height: 1; box-shadow: none; width: 100%; }
+#acm-root .arrow-btn:hover { background: #ffe0f7; filter: none; }
+#acm-root .stretch-btn { background: #1b263b; color: #72efdd; border: 1px solid #48bfe3; border-radius: 4px; padding: 4px 0; font-size: 10px; font-weight: bold; line-height: 1; box-shadow: none; width: 100%; }
+#acm-root .stretch-btn:hover { background: #2a3d5c; filter: none; }
+#acm-root .zoom-mini { background: #222; color: #fff; border: 1px solid #ff63d6; border-radius: 4px; padding: 3px 0; font-size: 11px; font-weight: bold; box-shadow: none; width: 100%; }
+
+#acm-root .preview-card { border: 2px solid #5a5aff; background: #000; min-width: 0; display: flex; flex-direction: column; }
+#acm-root .card-title { background: #222; color: #ff63d6; text-align: center; padding: 4px; font-weight: bold; border-bottom: 1px solid #555; font-size: 11px; }
+#acm-root .viewport { height: 300px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #101010; position: relative; user-select: none; }
+#acm-root canvas.preview { max-width: 98%; max-height: 98%; object-fit: contain; background: #fff; box-shadow: 0 0 5px #777; }
+#acm-root .placeholder { color: #888; text-align: center; padding: 20px; }
+#acm-root .card-tools { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 4px; background: #151515; flex-wrap: wrap; }
+#acm-root .card-tools button { padding: 3px 7px; font-size: 10px; }
+
+#acm-root .side { border: 1px solid #555; background: #111; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+#acm-root .box { border: 1px solid #444; padding: 7px; background: #080808; }
+#acm-root .box h3 { margin: 0 0 7px; background: #222; color: #ff5bd5; padding: 5px; text-align: center; font-size: 12px; font-weight: bold; border: none; }
+#acm-root .box label { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 4px 0; color: #fff; font-size: 11px; }
+#acm-root input[type=text], #acm-root input[type=number], #acm-root input[type=password], #acm-root select { background: #151515; border: 1px solid #666; color: #fff; padding: 4px; width: 70px; border-radius: 4px; font-size: 11px; }
+#acm-root .status { color: #ff70dc; min-height: 20px; text-align: center; padding: 5px; font-weight: bold; }
+#acm-root .bottom { background: linear-gradient(90deg,#d900a7,#ff40cc,#d900a7); text-align: center; padding: 8px; font-weight: bold; color: #fff; }
+#acm-root .small { font-size: 10px; color: #bbb; line-height: 1.5; }
+
+/* Login Gate Overlay */
+#acm-root .login-gate {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at top, #290620, #050505 70%);
+  z-index: 1000005;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#acm-root .login-gate.hidden { display: none; }
+#acm-root .login-card {
+  width: min(390px, 95vw);
+  background: #121212;
+  border: 2px solid #ff48d1;
+  border-radius: 12px;
+  padding: 22px 20px;
+  box-shadow: 0 0 28px rgba(237, 24, 183, 0.45);
+}
+#acm-root .login-card h2 { margin: 0 0 4px; text-align: center; color: #ff63d6; font-size: 20px; letter-spacing: 1px; }
+#acm-root .login-sub { text-align: center; color: #bbb; font-size: 11px; margin-bottom: 16px; }
+#acm-root .login-field { margin-bottom: 12px; }
+#acm-root .login-field label { display: block; color: #ddd; font-weight: bold; margin-bottom: 4px; font-size: 11px; }
+#acm-root .login-field input { width: 100%; padding: 8px 10px; background: #1c1c1c; border: 1px solid #666; color: #fff; border-radius: 6px; font-size: 13px; }
+#acm-root .login-err { color: #ff5252; font-size: 11px; font-weight: bold; min-height: 16px; text-align: center; margin-bottom: 8px; }
+#acm-root .login-submit { width: 100%; padding: 9px; font-size: 13px; border-radius: 8px; }
+
+/* Modals */
+#acm-root .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 1000000; }
+#acm-root .modal-backdrop.open { display: flex; }
+#acm-root .modal { background: #121212; border: 2px solid #ff48d1; border-radius: 10px; width: 380px; padding: 14px; box-shadow: 0 0 20px #d500a6; color: #fff; }
+#acm-root .modal.crop-modal { width: min(960px,95vw); height: min(90vh,780px); display: flex; flex-direction: column; }
+#acm-root .modal.photo-modal { width: min(1060px,96vw); height: min(92vh,840px); display: flex; flex-direction: column; background: #141414; }
+#acm-root .modal.admin-modal { width: min(820px, 95vw); max-height: 90vh; display: flex; flex-direction: column; }
+#acm-root .modal h3 { margin: 0 0 10px; color: #ff63d6; text-align: center; border-bottom: 1px solid #444; padding-bottom: 6px; font-size: 14px; }
+#acm-root .modal .field { margin-bottom: 8px; }
+#acm-root .modal .field label { display: block; margin: 0 0 3px; color: #ddd; font-size: 11px; }
+#acm-root .modal .field input { width: 100%; }
+#acm-root .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+
+/* Admin Table */
+#acm-root .admin-form { display: grid; grid-template-columns: 1fr 1fr 130px auto; gap: 6px; margin-bottom: 10px; align-items: end; }
+#acm-root .admin-form input, #acm-root .admin-form select { width: 100%; padding: 6px; font-size: 12px; }
+#acm-root .admin-table-wrap { flex: 1; overflow: auto; border: 1px solid #333; border-radius: 6px; max-height: 360px; }
+#acm-root table.admin-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+#acm-root table.admin-tbl th { background: #222; color: #ff63d6; padding: 6px; text-align: left; border-bottom: 1px solid #444; position: sticky; top: 0; }
+#acm-root table.admin-tbl td { padding: 6px; border-bottom: 1px solid #2a2a2a; color: #eee; }
+#acm-root .badge-active { background: #007e33; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+#acm-root .badge-expired { background: #b71c1c; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+#acm-root .mini-act { padding: 3px 6px; font-size: 10px; border-radius: 5px; box-shadow: none; margin-right: 3px; }
+
+#acm-root .crop-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding-bottom: 8px; border-bottom: 1px solid #333; }
+#acm-root .crop-stage { flex: 1; overflow: auto; background: #1a1a1a; display: flex; align-items: flex-start; justify-content: center; padding: 10px; position: relative; user-select: none; }
+#acm-root .crop-canvas-wrap { position: relative; display: inline-block; cursor: crosshair; }
+#acm-root #manualCropCanvas { display: block; max-width: 100%; height: auto; background: #fff; }
+#acm-root .sel-rect { position: absolute; pointer-events: none; display: none; box-sizing: border-box; }
+#acm-root .sel-rect.front-rect { border: 2px solid #00e676; background: rgba(0,230,118,0.18); }
+#acm-root .sel-rect.back-rect { border: 2px solid #29b6f6; background: rgba(41,182,246,0.18); }
+#acm-root .sel-rect span { position: absolute; top: -18px; left: 0; font-size: 10px; font-weight: bold; padding: 1px 5px; border-radius: 3px; color: #000; }
+#acm-root .sel-rect.front-rect span { background: #00e676; }
+#acm-root .sel-rect.back-rect span { background: #29b6f6; }
+
+#acm-root .ps-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 8px; background: #1c1c1c; border: 1px solid #333; border-radius: 6px; margin-bottom: 8px; }
+#acm-root .ps-body { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 10px; background: #1f1f1f; border-radius: 6px; }
+#acm-root .ps-crop-wrap { max-width: 100%; max-height: 420px; display: flex; justify-content: center; }
+#acm-root #psCropImage { max-width: 100%; max-height: 400px; display: block; }
+#acm-root .photo-sheet { width: 20cm; background: #fff; display: grid; margin: auto; padding: 0; box-sizing: border-box; }
+#acm-root .photo-sheet.grid-standard { grid-template-columns: repeat(6,3.33cm); grid-auto-rows: 4.78cm; }
+#acm-root .photo-sheet.grid-48 { grid-template-columns: repeat(8,2.48cm); grid-auto-rows: 3.56cm; width: 19.84cm; }
+#acm-root .passport-photo { width: 100%; height: 100%; object-fit: cover; border: 1px solid #fff; box-sizing: border-box; display: block; }
+
+@media (max-width: 980px) {
+  #acm-root .main { grid-template-columns: 1fr; }
+  #acm-root .preview-wrapper { grid-template-columns: 74px 1fr; }
+  #acm-root .admin-form { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="acm-root" class="acm-fullscreen">
+  <!-- LOGIN GATE -->
+  <div id="acmLoginGate" class="login-gate">
+    <div class="login-card">
+      <h2>AI CARD MASTER PRO</h2>
+      <div class="login-sub">Developed By : V RAJ Tech — Subscriber &amp; Admin Login</div>
+      <div class="login-field">
+        <label for="loginUser">Username</label>
+        <input id="loginUser" type="text" placeholder="Enter username" autocomplete="username">
+      </div>
+      <div class="login-field">
+        <label for="loginPass">Password</label>
+        <input id="loginPass" type="password" placeholder="Enter password" autocomplete="current-password">
+      </div>
+      <div id="loginError" class="login-err"></div>
+      <button id="loginSubmitBtn" class="login-submit">LOGIN</button>
+    </div>
+  </div>
+
+  <div class="app">
+    <div class="topline">
+      <span>AI CARD MASTER PRO — V RAJ Tech (All-in-One)</span>
+      <div class="top-right-controls">
+        <span id="activeUserBadge" class="user-badge"></span>
+        <button id="openAdminBtn" class="admin-btn" style="display:none">⚙ ADMIN PANEL</button>
+        <button id="logoutBtn" class="logout-btn" style="display:none">Logout</button>
+        <button id="toggleFsBtn" class="fs-toggle-btn">✕ Exit Full Screen</button>
+      </div>
+    </div>
+    <div class="header">AI CARD MASTER PRO</div>
+
+    <div class="toolbar">
+      <button id="openPdfBtn">OPEN PDF(S)</button>
+      <div class="pdf-nav-wrap">
+        <button id="prevPdfBtn" class="nav-pdf-btn" disabled>◀ PREV PDF</button>
+        <span id="pdfCounter" class="pdf-counter">0 / 0</span>
+        <button id="nextPdfBtn" class="nav-pdf-btn" disabled>NEXT PDF ▶</button>
+      </div>
+      <div class="pwd-wrap">
+        <label for="pdfPassword">Pdf Password</label>
+        <input id="pdfPassword" type="password" placeholder="Optional">
+      </div>
+      <button id="openImagesBtn">OPEN IMAGE</button>
+      <button id="manualCropBtn">MANUAL CROP</button>
+      <button id="openPhotoStudioBtn">PHOTO PRINT</button>
+      <button id="openRationModalBtn" class="nav-pdf-btn">RATION CARD PRINT</button>
+      <button id="rotateBtn">ROTATE (0°)</button>
+      <button id="zoomInBtn">ZOOM +</button>
+      <button id="zoomOutBtn">ZOOM −</button>
+      <button id="resetBtn">RESET</button>
+      <button id="saveFrontBtn">SAVE FRONT JPG</button>
+      <button id="saveBackBtn">SAVE BACK JPG</button>
+    </div>
+
+    <div class="bg-options-bar">
+      <div class="bg-group">
+        <span class="bg-title">BACKGROUND :</span>
+        <label class="bg-radio"><input type="radio" name="cardBg" value="original" checked> ORIGINAL</label>
+        <label class="bg-radio"><input type="radio" name="cardBg" value="4th"> 4TH GEN</label>
+        <label class="bg-radio"><input type="radio" name="cardBg" value="5th"> 5TH GEN</label>
+      </div>
+      <div class="autofetch-group">
+        <button id="autoModeBtn" class="active">AUTO MODE: ON</button>
+        <select id="cardPresetSelect" class="inline-select">
+          <option value="aadhaar" selected>1. AADHAAR</option>
+          <option value="voter">2. VOTER ID</option>
+          <option value="pan">3. PAN</option>
+          <option value="ayushman">4. AYUSHMAN</option>
+        </select>
+        <button id="saveAutoFetchBtn" class="save-fetch-btn">SAVE AUTO FETCH</button>
+      </div>
+    </div>
+
+    <input id="pdfInput" type="file" accept="application/pdf" multiple hidden>
+    <input id="imageInput" type="file" accept="image/*" multiple hidden>
+
+    <div class="main">
+      <div class="left">
+        <div class="preview-wrapper">
+          <div class="arrow-pad">
+            <div class="pad-label">FRONT</div>
+            <div class="pad-sub">Move</div>
+            <div class="arrow-grid">
+              <button class="arrow-btn" data-side="front" data-dir="left">←</button>
+              <button class="arrow-btn" data-side="front" data-dir="right">→</button>
+              <button class="arrow-btn" data-side="front" data-dir="up">↑</button>
+              <button class="arrow-btn" data-side="front" data-dir="down">↓</button>
+            </div>
+            <div class="pad-sub">Stretch L/R/T/B</div>
+            <div class="arrow-grid">
+              <button class="stretch-btn" data-side="front" data-edge="left" data-val="1">L+</button>
+              <button class="stretch-btn" data-side="front" data-edge="left" data-val="-1">L−</button>
+              <button class="stretch-btn" data-side="front" data-edge="right" data-val="1">R+</button>
+              <button class="stretch-btn" data-side="front" data-edge="right" data-val="-1">R−</button>
+              <button class="stretch-btn" data-side="front" data-edge="top" data-val="1">T+</button>
+              <button class="stretch-btn" data-side="front" data-edge="top" data-val="-1">T−</button>
+              <button class="stretch-btn" data-side="front" data-edge="bottom" data-val="1">B+</button>
+              <button class="stretch-btn" data-side="front" data-edge="bottom" data-val="-1">B−</button>
+            </div>
+            <div class="pad-sub">Zoom</div>
+            <div class="arrow-grid">
+              <button class="zoom-mini" data-side="front" data-zoom="in">+</button>
+              <button class="zoom-mini" data-side="front" data-zoom="out">−</button>
+            </div>
+            <button class="zoom-mini" data-side="front" data-reset="1" style="font-size:9px">Reset</button>
+          </div>
+
+          <div class="preview-card">
+            <div class="card-title">FRONT SIDE (ID CARD PREVIEW)</div>
+            <div class="viewport" id="frontViewport">
+              <canvas class="preview" id="frontCanvas"></canvas>
+              <div class="placeholder" id="frontPlaceholder">Load PDF(s) or image<br>to preview front side</div>
+            </div>
+            <div class="card-tools">
+              <button id="frontPrev">◀</button>
+              <span>Page <span id="frontPageNum">-</span></span>
+              <button id="frontNext">▶</button>
+            </div>
+          </div>
+
+          <div class="preview-card">
+            <div class="card-title">BACK SIDE (ID CARD PREVIEW)</div>
+            <div class="viewport" id="backViewport">
+              <canvas class="preview" id="backCanvas"></canvas>
+              <div class="placeholder" id="backPlaceholder">Load PDF(s) or image<br>to preview back side</div>
+            </div>
+            <div class="card-tools">
+              <button id="backPrev">◀</button>
+              <span>Page <span id="backPageNum">-</span></span>
+              <button id="backNext">▶</button>
+            </div>
+          </div>
+
+          <div class="arrow-pad">
+            <div class="pad-label">BACK</div>
+            <div class="pad-sub">Move</div>
+            <div class="arrow-grid">
+              <button class="arrow-btn" data-side="back" data-dir="left">←</button>
+              <button class="arrow-btn" data-side="back" data-dir="right">→</button>
+              <button class="arrow-btn" data-side="back" data-dir="up">↑</button>
+              <button class="arrow-btn" data-side="back" data-dir="down">↓</button>
+            </div>
+            <div class="pad-sub">Stretch L/R/T/B</div>
+            <div class="arrow-grid">
+              <button class="stretch-btn" data-side="back" data-edge="left" data-val="1">L+</button>
+              <button class="stretch-btn" data-side="back" data-edge="left" data-val="-1">L−</button>
+              <button class="stretch-btn" data-side="back" data-edge="right" data-val="1">R+</button>
+              <button class="stretch-btn" data-side="back" data-edge="right" data-val="-1">R−</button>
+              <button class="stretch-btn" data-side="back" data-edge="top" data-val="1">T+</button>
+              <button class="stretch-btn" data-side="back" data-edge="top" data-val="-1">T−</button>
+              <button class="stretch-btn" data-side="back" data-edge="bottom" data-val="1">B+</button>
+              <button class="stretch-btn" data-side="back" data-edge="bottom" data-val="-1">B−</button>
+            </div>
+            <div class="pad-sub">Zoom</div>
+            <div class="arrow-grid">
+              <button class="zoom-mini" data-side="back" data-zoom="in">+</button>
+              <button class="zoom-mini" data-side="back" data-zoom="out">−</button>
+            </div>
+            <button class="zoom-mini" data-side="back" data-reset="1" style="font-size:9px">Reset</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button id="textBoldBtn">Text Bold</button>
+          <select id="boldLevel" class="inline-select">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+          <button id="imageWhiteBtn">Image White</button>
+          <select id="targetSide" class="inline-select">
+            <option value="front" selected>Front</option>
+            <option value="back">Back</option>
+            <option value="both">Both</option>
+          </select>
+          <button id="printBtn">PRINT</button>
+          <button id="printPreviewBtn">Print Preview</button>
+          <select id="multiCardCount" class="inline-select">
+            <option value="2">2 Cards</option>
+            <option value="3">3 Cards</option>
+            <option value="4">4 Cards</option>
+            <option value="5" selected>5 Cards</option>
+          </select>
+          <button id="multiCardPrintBtn">CARD PRINT</button>
+          <button id="flipBtn">SWAP</button>
+          <button id="grayBtn">GRAYSCALE</button>
+          <button id="clearBtn">CLEAR</button>
+          <button id="settingBtn">Setting</button>
+        </div>
+
+        <div class="status" id="status">Ready. Select Card Type and open PDF(s), or click PHOTO PRINT / RATION CARD PRINT.</div>
+      </div>
+
+      <aside class="side">
+        <div class="box">
+          <h3>MOVE / STRETCH STEP</h3>
+          <label>Move / Stretch (%) <input id="nudgeStep" type="number" step="0.2" min="0.2" max="5" value="0.6"></label>
+          <label>Zoom Step (%) <input id="zoomStep" type="number" min="1" max="25" value="5"></label>
+          <label style="justify-content:flex-start"><input type="checkbox" id="grayCheck" style="width:auto"> Grayscale</label>
+          <div class="small" id="pdfInfo">No PDF loaded.</div>
+        </div>
+
+        <div class="box">
+          <h3>RATION CARD PRINT</h3>
+          <div class="ration-btn-row">
+            <button class="ration-btn" data-ration-server="mys">MYS</button>
+            <button class="ration-btn" data-ration-server="bnc">BNC</button>
+            <button class="ration-btn" data-ration-server="kal">KAL</button>
+          </div>
+          <button id="sideRationBtn" style="width:100%;padding:7px;margin-top:6px">OPEN RATION CARD PRINT</button>
+        </div>
+
+        <div class="box">
+          <h3>PASSPORT PHOTO STUDIO</h3>
+          <button id="sidePhotoStudioBtn" style="width:100%;padding:8px">OPEN PHOTO PRINT STUDIO</button>
+          <div class="small" style="margin-top:6px">Includes Cropper, Brightness slider, PDF export, and Full A4 / 6 / 12 / 16 / 24 / 48 copy options.</div>
+        </div>
+
+        <div class="box">
+          <h3>QUICK ACTIONS</h3>
+          <button id="downloadPdfBtn" style="width:100%;margin:2px 0">SAVE CURRENT PDF</button>
+          <button id="printBothBtn" style="width:100%;margin:2px 0">PRINT FRONT + BACK</button>
+          <button id="resetAllBtn" style="width:100%;margin:2px 0">RESET WORKSPACE</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="bottom">Developed By : V RAJ Tech &nbsp; | &nbsp; AI CARD MASTER PRO</div>
+  </div>
+
+  <!-- RATION CARD PRINT MODAL (Direct MHTML/HTML Upload + 1-Click PHH / AYY / NPHH Print) -->
+  <div class="modal-backdrop" id="rationCardModal">
+    <div class="modal" style="width:min(640px,95vw)">
+      <h3>RATION CARD PRINT</h3>
+
+      <div style="margin-bottom:12px">
+        <div style="color:#80d8ff;font-weight:bold;font-size:11px;margin-bottom:6px">STEP 1 — OPEN AHARA PORTAL (NEW TAB):</div>
+        <div class="ration-btn-row">
+          <button class="ration-btn" data-ration-server="mys">MYS (1st Link)</button>
+          <button class="ration-btn" data-ration-server="bnc">BNC (2nd Link)</button>
+          <button class="ration-btn" data-ration-server="kal">KAL (3rd Link)</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;padding:10px;background:#1a1a1a;border:1px solid #444;border-radius:8px;text-align:center">
+        <div style="color:#ffcc80;font-weight:bold;font-size:11px;margin-bottom:8px">STEP 2 — LOAD SAVED AHARA PAGE (Ctrl+S → Webpage, Single File .mhtml):</div>
+        <input id="rationHtmlInput" type="file" accept=".mhtml,.mht,.html,.htm" hidden>
+        <button id="loadRationHtmlBtn" class="save-fetch-btn" style="padding:8px 16px;font-size:12px">📂 LOAD SAVED AHARA (.MHTML / .HTML)</button>
+        <div id="rationFileLabel" class="small" style="margin-top:6px;color:#ccc">No file loaded yet.</div>
+      </div>
+
+      <div style="margin-bottom:10px;text-align:center">
+        <div style="color:#69f0ae;font-weight:bold;font-size:11px;margin-bottom:8px">STEP 3 — CLICK CARD TYPE TO PRINT DIRECTLY:</div>
+        <div class="ration-btn-row">
+          <button class="save-fetch-btn" data-ration-print="PHH" style="padding:9px 6px;font-size:12px">PRINT PHH</button>
+          <button class="active" data-ration-print="AYY" style="padding:9px 6px;font-size:12px">PRINT AYY</button>
+          <button class="nav-pdf-btn" data-ration-print="NPHH" style="padding:9px 6px;font-size:12px">PRINT NPHH</button>
+        </div>
+      </div>
+
+      <div id="rationStatus" style="color:#ff70dc;font-weight:bold;font-size:11px;text-align:center;min-height:16px"></div>
+      <div class="modal-actions">
+        <button id="closeRationModalBtn" style="background:#444;border-color:#888;box-shadow:none">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN USER MANAGEMENT MODAL -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal admin-modal">
+      <h3>ADMIN PANEL — USER &amp; SUBSCRIPTION MANAGEMENT</h3>
+      <div class="admin-form">
+        <div>
+          <label style="display:block;font-size:10px;color:#ccc;margin-bottom:2px">Username</label>
+          <input id="newUserName" type="text" placeholder="e.g. ravi01">
+        </div>
+        <div>
+          <label style="display:block;font-size:10px;color:#ccc;margin-bottom:2px">Password</label>
+          <input id="newUserPass" type="text" placeholder="e.g. 123456">
+        </div>
+        <div>
+          <label style="display:block;font-size:10px;color:#ccc;margin-bottom:2px">Subscription Plan</label>
+          <select id="newUserPlan">
+            <option value="1">1 Month</option>
+            <option value="3">3 Months</option>
+            <option value="6">6 Months</option>
+            <option value="12">12 Months</option>
+          </select>
+        </div>
+        <button id="createUserBtn" class="active" style="padding:7px 12px">+ Create User</button>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-tbl">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Password</th>
+              <th>Plan</th>
+              <th>Expiry Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminUserTbody"></tbody>
+        </table>
+      </div>
+
+      <div id="adminMsg" style="color:#69f0ae;font-size:11px;font-weight:bold;min-height:16px;margin-top:8px"></div>
+      <div class="modal-actions">
+        <button id="copyBloggerUsersBtn" class="nav-pdf-btn" style="margin-right:auto">Copy Blogger Users Code</button>
+        <button id="closeAdminBtn" style="background:#444;border-color:#888;box-shadow:none">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASSPORT PHOTO STUDIO MODAL -->
+  <div class="modal-backdrop" id="photoStudioModal">
+    <div class="modal photo-modal">
+      <h3>PASSPORT PHOTO STUDIO</h3>
+      <div class="ps-controls">
+        <input type="file" id="psImageInput" accept="image/*" multiple style="width:auto;background:#222;color:#fff;padding:4px;border-radius:6px">
+        <label style="margin:0;font-weight:bold;color:#fff">Brightness:
+          <input type="range" id="psBrightness" min="0.5" max="2" step="0.1" value="1" style="width:110px">
+          <span id="psBval" style="min-width:26px;display:inline-block">1.0</span>
+        </label>
+        <label style="margin:0;font-weight:bold;color:#fff">Copies:
+          <select id="psCopyOption" class="inline-select">
+            <option value="36" selected>Full A4 (36 Copy)</option>
+            <option value="6">6 Copy</option>
+            <option value="12">12 Copy</option>
+            <option value="16">16 Copy</option>
+            <option value="24">24 Copy</option>
+            <option value="48">48 Copy</option>
+          </select>
+        </label>
+        <button id="psCropBtn">Crop Current Photo</button>
+        <button id="psDownloadPdfBtn" style="background:linear-gradient(#2979ff,#1565c0);border-color:#82b1ff;box-shadow:none">Save PDF</button>
+        <button id="psPrintBtn" style="background:linear-gradient(#00c853,#007e33);border-color:#69f0ae;box-shadow:none">Print Sheet</button>
+        <button id="psClearBtn" style="background:#552222;border-color:#aa5555;box-shadow:none">Clear</button>
+        <button id="closePhotoStudioBtn" style="background:#444;border-color:#888;box-shadow:none">Close</button>
+      </div>
+      <div class="ps-body">
+        <div id="psStatus" style="color:#ff70dc;font-weight:bold;font-size:12px">Select one or more photos to begin cropping.</div>
+        <div class="ps-crop-wrap" id="psPreviewWrap">
+          <img id="psCropImage">
+        </div>
+        <div id="psOutput"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANUAL PDF CROP MODAL -->
+  <div class="modal-backdrop" id="manualCropModal">
+    <div class="modal crop-modal">
+      <h3>MANUAL CROP — SELECT FRONT &amp; BACK FROM OPENED PDF</h3>
+      <div class="crop-toolbar">
+        <button id="selectFrontCropBtn" class="active">1. SELECT FRONT CROP</button>
+        <button id="selectBackCropBtn">2. SELECT BACK CROP</button>
+        <button id="cropPrevPageBtn" style="background:#333;border-color:#777;box-shadow:none">◀ Prev Page</button>
+        <span style="font-weight:bold;color:#ff63d6">Page <span id="cropPageLabel">1</span></span>
+        <button id="cropNextPageBtn" style="background:#333;border-color:#777;box-shadow:none">Next Page ▶</button>
+        <button id="clearCropsBtn" style="background:#552222;border-color:#aa5555;box-shadow:none">Clear Boxes</button>
+      </div>
+      <div class="crop-stage" id="cropStage">
+        <div class="crop-canvas-wrap" id="cropCanvasWrap">
+          <canvas id="manualCropCanvas"></canvas>
+          <div class="sel-rect front-rect" id="frontSelRect"><span>FRONT</span></div>
+          <div class="sel-rect back-rect" id="backSelRect"><span>BACK</span></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <span id="cropHint" style="margin-right:auto;color:#ccc;font-size:11px">Drag on the PDF to select the FRONT card area.</span>
+        <button id="cancelManualCropBtn" style="background:#444;border-color:#888;box-shadow:none">Cancel</button>
+        <button id="applyManualCropBtn">Apply Front &amp; Back Crop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>SOFTWARE SETTINGS</h3>
+      <div class="field"><label>Card Width (mm) for Print</label><input id="setCardW" type="number" step="0.1" value="85.6"></div>
+      <div class="field"><label>Card Height (mm) for Print</label><input id="setCardH" type="number" step="0.1" value="54"></div>
+      <div class="field"><label>Gap Between Cards (mm)</label><input id="setCardGap" type="number" step="0.5" value="3"></div>
+      <div class="field"><label>Photo Brighten Strength (5–40)</label><input id="setPhotoBright" type="number" min="5" max="40" value="18"></div>
+      <div class="field"><label>JPG Export Quality (0.5 – 1.0)</label><input id="setJpgQuality" type="number" step="0.05" min="0.5" max="1" value="0.95"></div>
+      <div class="field" style="border-top:1px solid #333;padding-top:8px;margin-top:8px">
+        <button id="resetPresetsBtn" style="width:100%;background:#661d1d;border-color:#c64545;box-shadow:none">Reset Saved Auto-Fetch Presets</button>
+      </div>
+      <div class="modal-actions">
+        <button id="closeSettingsBtn" style="background:#444;border-color:#888;box-shadow:none">Cancel</button>
+        <button id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+(()=> {
+ const root = document.getElementById('acm-root');
+ const $ = id => document.getElementById(id);
+
+ // ================= RATION CARD PRINT (MHTML + HTML WITH MEMBER PHOTOS) =================
+ const RATION_URLS = {
+   mys: 'https://ahara.karnataka.gov.in/fcs_verify_mser/',
+   bnc: 'https://ahara.karnataka.gov.in/FCS_VERIFY_BSER',
+   kal: 'https://ahara.karnataka.gov.in/FCS_VERIFY_KSER'
+ };
+ const RATION_BG_URLS = {
+   PHH:  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjCS9MXBPLO8vwcSwpS6yM_3kl_nI6tKFa5L-L3PmETw14WHi3TCHUSYX88LEndmgnpaZ2SYBK5fndStBu2EhxDoZpokBWnOEIFvIxj6EExPa7-wWWNgetH_wuh-5wO-Lv6oCvfqHuLs8DptXMwOH6YWkjIqXTgzAkD2KcNPe6bultEMZfZSTEeQtp4Yc3N/s16000/PHH.jpg',
+   AYY:  'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgBVA3sQx6UFulpLZuAlwj6otltXkSBCYT3DOT70dpv0oX9GvCzUq-_sjwuntte9jQ6TCbd0ebjQMJ7LLmS5VND_rn6H2dmNhK_VolshtncP33YchwihHdxIOxXDolNbG_MwztCPnAbB4-2E_jUfrUwEsvS9P6khNkOmgr3l2IHo4yT5A2oXzoFgsNYqTWc/s16000/AAYY.jpg',
+   NPHH: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhxj9xaXrCz5AjNCQIIghtu2bZg9t4cP6td3PICFSqjSAcjrF7t2n2NHvWk1r0U8mvAYmILcUbCmDds1ai-SHyC1BQH1qiKoFJRkoE50cprAnLEOtvbX9-cGWrAGy5E3Vxp3jlVl48DZi8pTL0US3iQ0cLE36uq0Rl72mQuY_RoHhmLcGZf1QvrqxKvS2iZ/s16000/nphh.jpg'
+ };
+
+ let loadedRationDoc = null;
+
+ function decodeQP(str){
+   const cleaned = str.replace(/=\r?\n/g, '');
+   const bytes = [];
+   for(let i = 0; i < cleaned.length; i++){
+     if(cleaned[i] === '=' && /^[0-9A-Fa-f]{2}$/.test(cleaned.slice(i+1, i+3))){
+       bytes.push(parseInt(cleaned.slice(i+1, i+3), 16));
+       i += 2;
+     } else {
+       bytes.push(cleaned.charCodeAt(i) & 0xff);
+     }
+   }
+   return new TextDecoder('utf-8').decode(new Uint8Array(bytes));
+ }
+
+ function parseMhtmlToDoc(rawText){
+   const bMatch = rawText.match(/boundary="?([^"\r\n;]+)"?/i);
+   if(!bMatch) return new DOMParser().parseFromString(rawText, 'text/html');
+
+   const parts = rawText.split('--' + bMatch[1]);
+   let mainHtml = '';
+   const imgMap = {};
+
+   for(const part of parts){
+     const sepIdx = part.search(/\r?\n\r?\n/);
+     if(sepIdx === -1) continue;
+     const headerStr = part.slice(0, sepIdx);
+     let body = part.slice(sepIdx).replace(/^\r?\n\r?\n/, '');
+
+     const typeMatch = headerStr.match(/Content-Type:\s*([^\s;]+)/i);
+     const encMatch  = headerStr.match(/Content-Transfer-Encoding:\s*([^\s;]+)/i);
+     const locMatch  = headerStr.match(/Content-Location:\s*([^\r\n]+)/i);
+     const cidMatch  = headerStr.match(/Content-ID:\s*<?([^>\r\n]+)>?/i);
+
+     const cType = typeMatch ? typeMatch[1].toLowerCase() : '';
+     const enc   = encMatch ? encMatch[1].toLowerCase() : '';
+     const loc   = locMatch ? locMatch[1].trim() : '';
+     const cid   = cidMatch ? cidMatch[1].trim() : '';
+
+     if(cType === 'text/html' && !mainHtml){
+       mainHtml = enc === 'quoted-printable' ? decodeQP(body) : (enc === 'base64' ? atob(body.replace(/\s+/g,'')) : body);
+     } else if(cType.startsWith('image/') && enc === 'base64'){
+       const dataUri = `data:${cType};base64,${body.replace(/\s+/g, '')}`;
+       if(loc){
+         imgMap[loc] = dataUri;
+         try { imgMap[new URL(loc).pathname] = dataUri; } catch {}
+       }
+       if(cid) imgMap['cid:' + cid] = dataUri;
+     }
+   }
+
+   const doc = new DOMParser().parseFromString(mainHtml || rawText, 'text/html');
+   doc.querySelectorAll('img').forEach(img => {
+     const rawSrc = (img.getAttribute('src') || '').trim();
+     if(!rawSrc || rawSrc.startsWith('data:')) return;
+     let matched = imgMap[rawSrc];
+     if(!matched){
+       const key = Object.keys(imgMap).find(k => k.endsWith(rawSrc) || rawSrc.endsWith(k));
+       if(key) matched = imgMap[key];
+     }
+     if(matched) img.setAttribute('src', matched);
+   });
+   return doc;
+ }
+
+ root.querySelectorAll('[data-ration-server]').forEach(btn => {
+   btn.onclick = () => {
+     const key = btn.dataset.rationServer;
+     window.open(RATION_URLS[key], '_blank', 'noopener,noreferrer');
+     $('rationStatus').textContent = `Opened ${key.toUpperCase()}. Load card, press Ctrl+S → save as "Webpage, Single File (.mhtml)", then load it here.`;
+   };
+ });
+
+ $('loadRationHtmlBtn').onclick = () => $('rationHtmlInput').click();
+ $('rationHtmlInput').onchange = async e => {
+   const file = e.target.files[0];
+   if(!file) return;
+   const text = await file.text();
+   const isMhtml = /\.mht(ml)?$/i.test(file.name) || /MIME-Version:/i.test(text.slice(0, 500));
+   loadedRationDoc = isMhtml ? parseMhtmlToDoc(text) : new DOMParser().parseFromString(text, 'text/html');
+   $('rationFileLabel').textContent = `Loaded: ${file.name}`;
+   $('rationStatus').textContent = isMhtml
+     ? 'MHTML loaded with embedded member photos! Click PRINT PHH, PRINT AYY, or PRINT NPHH.'
+     : 'HTML loaded (Tip: save as ".mhtml" Single File so member photos always load).';
+   e.target.value = '';
+ };
+
+ root.querySelectorAll('[data-ration-print]').forEach(btn => {
+   btn.onclick = () => {
+     if(!loadedRationDoc){
+       $('rationStatus').textContent = 'Please load the saved Ahara .mhtml file first (Step 2).';
+       return;
+     }
+     const type = btn.dataset.rationPrint;
+     const bgUrl = RATION_BG_URLS[type];
+     const element1 = loadedRationDoc.querySelector("#tblRCard > tbody > tr > td > table > tbody > tr > td:nth-child(3)");
+     const element2 = loadedRationDoc.querySelector("#tblRCard > tbody > tr > td > table > tbody > tr > td:nth-child(1) > table > tbody > tr:nth-child(1) > td > table > tbody > tr:nth-child(2) > td");
+
+     if(!element1 || !element2){
+       $('rationStatus').textContent = 'Ration Card table (#tblRCard) not found in this file. Make sure the card was loaded before pressing Ctrl+S.';
+       return;
+     }
+
+     const newWindow = window.open('', '_blank');
+     if(!newWindow){
+       $('rationStatus').textContent = 'Pop-up blocked! Allow pop-ups for this site.';
+       return;
+     }
+
+     newWindow.document.write(`
+       <html>
+         <head>
+           <meta charset="UTF-8">
+           <base href="https://ahara.karnataka.gov.in/">
+           <title>${type} Ration Card Print</title>
+           <style>
+             body {
+               background-image: url('${bgUrl}');
+               background-size: 400px 1200px;
+               background-repeat: no-repeat;
+               background-position: top left;
+               margin: 0;
+             }
+             .element1 { position: absolute; top: 20px; left: 20px; width: 100px; }
+             .element2 { position: absolute; top: 700px; left: 50px; width: 300px; }
+           </style>
+         </head>
+         <body>
+           <div class="element1">${element1.outerHTML}</div>
+           <div class="element2">${element2.outerHTML}</div>
+         </body>
+       </html>
+     `);
+     newWindow.document.close();
+     $('rationStatus').textContent = `${type} Ration Card opened in a new tab with member photos!`;
+   };
+ });
+
+ $('openRationModalBtn').onclick = () => $('rationCardModal').classList.add('open');
+ $('sideRationBtn').onclick = () => $('rationCardModal').classList.add('open');
+ $('closeRationModalBtn').onclick = () => $('rationCardModal').classList.remove('open');
+
+ // ================= ADMIN & SUBSCRIPTION SYSTEM =================
+ const ADMIN_USER = 'admin';
+ const ADMIN_PASS = 'admin123';
+ const SAVED_USERS = [];
+
+ let usersDB = [];
+ function loadUsersDB(){
+   let local = [];
+   try { local = JSON.parse(localStorage.getItem('acm_users_db') || '[]'); } catch {}
+   const map = new Map();
+   SAVED_USERS.forEach(u => map.set(u.u.toLowerCase(), u));
+   local.forEach(u => map.set(u.u.toLowerCase(), u));
+   try {
+     const params = new URLSearchParams(window.location.search);
+     const token = params.get('access');
+     if(token){
+       const decoded = JSON.parse(decodeURIComponent(escape(atob(token))));
+       if(decoded && decoded.u && decoded.p && decoded.exp){
+         map.set(decoded.u.toLowerCase(), decoded);
+         localStorage.setItem('acm_users_db', JSON.stringify([...map.values()]));
+       }
+     }
+   } catch {}
+   usersDB = [...map.values()];
+ }
+ function saveUsersDB(){ localStorage.setItem('acm_users_db', JSON.stringify(usersDB)); }
+ loadUsersDB();
+
+ function addMonthsISO(months){
+   const d = new Date();
+   d.setMonth(d.getMonth() + months);
+   return d.toISOString().slice(0, 10);
+ }
+ function isExpired(expStr){ return new Date(expStr + 'T23:59:59').getTime() < Date.now(); }
+ function makeUserLink(userObj){
+   const base = window.location.href.split('?')[0];
+   const token = btoa(unescape(encodeURIComponent(JSON.stringify(userObj))));
+   return `${base}?access=${encodeURIComponent(token)}`;
+ }
+
+ function applySession(session){
+   if(!session){
+     $('acmLoginGate').classList.remove('hidden');
+     $('openAdminBtn').style.display = 'none';
+     $('logoutBtn').style.display = 'none';
+     $('activeUserBadge').textContent = '';
+     return;
+   }
+   if(session.role === 'user' && isExpired(session.exp)){
+     sessionStorage.removeItem('acm_session');
+     $('loginError').textContent = `Subscription expired on ${session.exp}. Contact Admin to renew.`;
+     applySession(null);
+     return;
+   }
+   $('acmLoginGate').classList.add('hidden');
+   $('logoutBtn').style.display = 'inline-block';
+   if(session.role === 'admin'){
+     $('openAdminBtn').style.display = 'inline-block';
+     $('activeUserBadge').textContent = 'Admin Mode';
+   } else {
+     $('openAdminBtn').style.display = 'none';
+     $('activeUserBadge').textContent = `User: ${session.u} | Expiry: ${session.exp}`;
+   }
+ }
+
+ function attemptLogin(){
+   const u = $('loginUser').value.trim(), p = $('loginPass').value.trim();
+   $('loginError').textContent = '';
+   if(!u || !p){ $('loginError').textContent = 'Enter both username and password.'; return; }
+   if(u === ADMIN_USER && p === ADMIN_PASS){
+     const sess = { role: 'admin', u: ADMIN_USER };
+     sessionStorage.setItem('acm_session', JSON.stringify(sess));
+     applySession(sess);
+     return;
+   }
+   loadUsersDB();
+   const found = usersDB.find(x => x.u.toLowerCase() === u.toLowerCase() && x.p === p);
+   if(!found){ $('loginError').textContent = 'Invalid username or password.'; return; }
+   if(isExpired(found.exp)){ $('loginError').textContent = `Your subscription expired on ${found.exp}. Please contact Admin.`; return; }
+   const sess = { role: 'user', u: found.u, exp: found.exp };
+   sessionStorage.setItem('acm_session', JSON.stringify(sess));
+   applySession(sess);
+ }
+
+ $('loginSubmitBtn').onclick = attemptLogin;
+ $('loginPass').addEventListener('keydown', e => { if(e.key === 'Enter') attemptLogin(); });
+ $('logoutBtn').onclick = () => {
+   sessionStorage.removeItem('acm_session');
+   $('loginUser').value = ''; $('loginPass').value = ''; $('loginError').textContent = '';
+   applySession(null);
+ };
+
+ try { applySession(JSON.parse(sessionStorage.getItem('acm_session') || 'null')); } catch { applySession(null); }
+
+ function renderAdminTable(){
+   const tb = $('adminUserTbody');
+   tb.innerHTML = '';
+   if(!usersDB.length){
+     tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#888">No users created yet.</td></tr>';
+     return;
+   }
+   usersDB.forEach((u, idx) => {
+     const exp = isExpired(u.exp);
+     const tr = document.createElement('tr');
+     tr.innerHTML = `
+       <td><b>${u.u}</b></td>
+       <td>${u.p}</td>
+       <td>${u.plan} Mo</td>
+       <td>${u.exp}</td>
+       <td><span class="${exp ? 'badge-expired' : 'badge-active'}">${exp ? 'EXPIRED' : 'ACTIVE'}</span></td>
+       <td>
+         <button class="mini-act nav-pdf-btn" data-act="link" data-i="${idx}">Copy Link</button>
+         <button class="mini-act active" data-act="renew" data-i="${idx}">+1M</button>
+         <button class="mini-act logout-btn" data-act="del" data-i="${idx}">Delete</button>
+       </td>`;
+     tb.appendChild(tr);
+   });
+
+   tb.querySelectorAll('button[data-act]').forEach(btn => {
+     btn.onclick = () => {
+       const i = parseInt(btn.dataset.i, 10), act = btn.dataset.act, usr = usersDB[i];
+       if(!usr) return;
+       if(act === 'link'){
+         const link = makeUserLink(usr);
+         navigator.clipboard.writeText(link).then(() => {
+           $('adminMsg').textContent = `Copied login link for "${usr.u}"!`;
+         }).catch(() => prompt('Copy this User Login Link:', link));
+       } else if(act === 'renew'){
+         const base = isExpired(usr.exp) ? new Date() : new Date(usr.exp + 'T00:00:00');
+         base.setMonth(base.getMonth() + 1);
+         usr.exp = base.toISOString().slice(0, 10);
+         saveUsersDB(); renderAdminTable();
+         $('adminMsg').textContent = `Extended "${usr.u}" by +1 Month (New expiry: ${usr.exp}).`;
+       } else if(act === 'del'){
+         usersDB.splice(i, 1); saveUsersDB(); renderAdminTable();
+         $('adminMsg').textContent = `Deleted user "${usr.u}".`;
+       }
+     };
+   });
+ }
+
+ $('openAdminBtn').onclick = () => { $('adminMsg').textContent = ''; renderAdminTable(); $('adminModal').classList.add('open'); };
+ $('closeAdminBtn').onclick = () => $('adminModal').classList.remove('open');
+
+ $('createUserBtn').onclick = () => {
+   const u = $('newUserName').value.trim(), p = $('newUserPass').value.trim();
+   const plan = parseInt($('newUserPlan').value, 10) || 1;
+   if(!u || !p){ $('adminMsg').textContent = 'Enter username and password.'; return; }
+   if(u.toLowerCase() === ADMIN_USER.toLowerCase()){ $('adminMsg').textContent = 'Cannot use admin username.'; return; }
+   const exp = addMonthsISO(plan);
+   const existingIdx = usersDB.findIndex(x => x.u.toLowerCase() === u.toLowerCase());
+   const obj = { u, p, plan, exp };
+   if(existingIdx >= 0) usersDB[existingIdx] = obj; else usersDB.push(obj);
+   saveUsersDB(); renderAdminTable();
+   $('newUserName').value = ''; $('newUserPass').value = '';
+   $('adminMsg').textContent = `User "${u}" created for ${plan} Month(s) (Expires: ${exp}).`;
+ };
+
+ $('copyBloggerUsersBtn').onclick = () => {
+   const code = `const SAVED_USERS = ${JSON.stringify(usersDB)};`;
+   navigator.clipboard.writeText(code).then(() => {
+     $('adminMsg').textContent = 'Copied! Replace "const SAVED_USERS = [...];" in Blogger HTML and Publish.';
+   }).catch(() => prompt('Copy this line into Blogger HTML:', code));
+ };
+ // ===============================================================
+
+ $('toggleFsBtn').onclick = () => {
+   const isFs = root.classList.toggle('acm-fullscreen');
+   $('toggleFsBtn').textContent = isFs ? '✕ Exit Full Screen' : '⛶ Open Full Screen';
+ };
+
+ const front=$('frontCanvas'), back=$('backCanvas');
+ const fc=front.getContext('2d',{willReadFrequently:true}), bc=back.getContext('2d',{willReadFrequently:true});
+ const pdfPageCache = {};
+ let pdfFiles = [], currentPdfIdx = -1;
+ let pdfDoc=null, pdfBytes=null, pages=[], frontIndex=0, backIndex=0, activeSide='front';
+ let autoMode=true, rotation=0, grayscale=false, selectedBg='original', selectedPreset='aadhaar';
+
+ const BG_URLS = {
+   '4th': 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEihqzaRM6pLX5Z3AgThAZjMvRSOYVlsgjidZ0gSoCjSMnTJuTkhIY0NIbslmGNAMAs2b4v-zZkiH6M9LtAYyHnL4wXuua5Z9cv6CtcIt_TWR59aved5E7VU63S1qjRvnzdHdpuJSC7f8aWggMmM9dvbcqjmH7ZEhOe0JV0l1KF2UG3lJF2OTJ1Ecj271Ip3/s1600/Gemini_Generated_Image_99ttzi99ttzi99tt.png',
+   '5th_front': 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjcvtpfypkZB5hcDa_lkbUFW91wbJaNpa47hnm-dTXxly-C-zoScxOfWEDpPOYTGAmrkWlKGQHqNOIs20LIhyfU66CRLB3iM649UmezeQAcy5FrysLnMubbr7YKceMDxvgl399ybDr6pQxvgmlFe5XqSmzqopKvRBXjYrD51nrodlit0v8Djk2YNIVIufOg/s2582/FRN.png',
+   '5th_back': 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgoDooPy9pNRNop9su_8ecgMLPaXkCfeALdhV03JXqMOcwyDxiRdsbiHx1F0gzUPkblQU0lOsJPl_Ms5yfZ7NZtf2Kn8YMsri2ihrajsHD40fE3KlEqsibHlqfmYh1tnwmwKFufytHLmdrzXg7hisWbZhUDjg1oLfU-z1RgjHbs863m_QO_q8jyWm7KTUGf/s1600/Gemini_Generated_Image_fx6xuzfx6xuzfx6x%20(1).png'
+ };
+ const bgImgs = {}, bgReady = {};
+ Object.entries(BG_URLS).forEach(([key, url]) => {
+   const img = new Image(); img.crossOrigin = 'anonymous';
+   img.onload = () => { bgReady[key] = true; if(selectedBg === '4th' || selectedBg === '5th') renderAll(); };
+   img.src = url; bgImgs[key] = img;
+ });
+
+ const FACTORY_PRESETS = {
+   aadhaar:  { rotation: 0, front: { pageIdx: 0, x: 0.055, y: 0.675, w: 0.425, h: 0.255 }, back: { pageIdx: 0, x: 0.515, y: 0.675, w: 0.425, h: 0.255 } },
+   voter:    { rotation: 0, front: { pageIdx: 0, x: 0.060, y: 0.650, w: 0.420, h: 0.265 }, back: { pageIdx: 0, x: 0.515, y: 0.650, w: 0.420, h: 0.265 } },
+   pan:      { rotation: 0, front: { pageIdx: 0, x: 0.065, y: 0.680, w: 0.415, h: 0.245 }, back: { pageIdx: 0, x: 0.515, y: 0.680, w: 0.415, h: 0.245 } },
+   ayushman: { rotation: 0, front: { pageIdx: 0, x: 0.055, y: 0.080, w: 0.430, h: 0.270 }, back: { pageIdx: 0, x: 0.515, y: 0.080, w: 0.430, h: 0.270 } }
+ };
+
+ function loadPresets(){
+   try {
+     const saved = JSON.parse(localStorage.getItem('acm_autofetch_presets') || '{}');
+     const merge = k => Object.assign({ rotation: 0 }, JSON.parse(JSON.stringify(FACTORY_PRESETS[k])), saved[k] || {});
+     return { aadhaar: merge('aadhaar'), voter: merge('voter'), pan: merge('pan'), ayushman: merge('ayushman') };
+   } catch { return JSON.parse(JSON.stringify(FACTORY_PRESETS)); }
+ }
+ let presets = loadPresets();
+ let manualCrops = { front: null, back: null };
+ function emptyView(){ return { dx: 0, dy: 0, zoom: 1, sL: 0, sR: 0, sT: 0, sB: 0 }; }
+ const viewState = { front: emptyView(), back: emptyView() };
+
+ const CARD_W = 1012, CARD_H = 638;
+ const defaultSettings = { cardW: 85.6, cardH: 54, cardGap: 3, photoBright: 18, jpgQuality: 0.95 };
+ let settings = Object.assign({}, defaultSettings, JSON.parse(localStorage.getItem('acm_settings') || '{}'));
+
+ if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+ function say(s){ $('status').textContent=s; }
+ function updateRotateLabel(){ $('rotateBtn').textContent = `ROTATE (${rotation}°)`; }
+ function showCanvas(side,show){ $(side+'Canvas').style.display=show?'block':'none'; $(side+'Placeholder').style.display=show?'none':'block'; }
+ function updatePdfNavUI(){
+   const total = pdfFiles.length;
+   $('pdfCounter').textContent = total ? `${currentPdfIdx + 1} / ${total}` : '0 / 0';
+   $('prevPdfBtn').disabled = total <= 1; $('nextPdfBtn').disabled = total <= 1;
+ }
+
+ function applyGrayscale(ctx, w, h){
+   let d=ctx.getImageData(0,0,w,h);
+   for(let i=0;i<d.data.length;i+=4){ let v=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2]; d.data[i]=d.data[i+1]=d.data[i+2]=v; }
+   ctx.putImageData(d,0,0);
+ }
+
+ function drawCardBackground(ctx, w, h, mode, side){
+   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+   if(mode === '4th'){
+     if(bgReady['4th']) ctx.drawImage(bgImgs['4th'], 0, 0, w, h);
+     else {
+       const g = ctx.createLinearGradient(0, 0, 0, h);
+       g.addColorStop(0, '#fff1e0'); g.addColorStop(0.5, '#fffdf7'); g.addColorStop(1, '#e1f5dc');
+       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+     }
+   } else if(mode === '5th'){
+     const k = side === 'back' ? '5th_back' : '5th_front';
+     if(bgReady[k]) ctx.drawImage(bgImgs[k], 0, 0, w, h);
+     else {
+       const g = ctx.createLinearGradient(0, 0, 0, h);
+       g.addColorStop(0, '#e6f7ff'); g.addColorStop(0.5, '#f8feff'); g.addColorStop(1, '#e3f9f1');
+       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+     }
+   }
+ }
+
+ async function getPdfPageCanvas(pageIdx, docObj = pdfDoc, useCache = true, rot = rotation){
+   const key = pageIdx + '_' + rot;
+   if(useCache && pdfPageCache[key]) return pdfPageCache[key];
+   const page = await docObj.getPage(pageIdx + 1);
+   const viewport = page.getViewport({ scale: 3.0, rotation: rot });
+   const off = document.createElement('canvas');
+   off.width = viewport.width; off.height = viewport.height;
+   await page.render({ canvasContext: off.getContext('2d'), viewport }).promise;
+   if(useCache) pdfPageCache[key] = off;
+   return off;
+ }
+
+ function getEffectiveNormalizedBox(side, useLiveAdjust = true){
+   let base = (useLiveAdjust && manualCrops[side]) ? manualCrops[side] : (autoMode ? presets[selectedPreset][side] : { x: 0, y: 0, w: 1, h: 1 });
+   if(!useLiveAdjust) return { x: base.x, y: base.y, w: base.w, h: base.h };
+   const st = viewState[side];
+   const zw = base.w / st.zoom, zh = base.h / st.zoom;
+   let x1 = base.x + (base.w - zw)/2 + st.dx + st.sL;
+   let y1 = base.y + (base.h - zh)/2 + st.dy + st.sT;
+   let x2 = x1 + zw - st.sL - st.sR;
+   let y2 = y1 + zh - st.sT - st.sB;
+   if(x2 - x1 < 0.03){ const m=(x1+x2)/2; x1=m-0.015; x2=m+0.015; }
+   if(y2 - y1 < 0.03){ const m=(y1+y2)/2; y1=m-0.015; y2=m+0.015; }
+   return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+ }
+
+ function renderCardToCanvas(src, targetCanvas, side, useLiveAdjust = true){
+   const ctx = targetCanvas.getContext('2d', { willReadFrequently: true });
+   const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height;
+   targetCanvas.width = CARD_W; targetCanvas.height = CARD_H;
+   drawCardBackground(ctx, CARD_W, CARD_H, selectedBg, side);
+   const box = getEffectiveNormalizedBox(side, useLiveAdjust);
+   ctx.save();
+   if(selectedBg !== 'original') ctx.globalCompositeOperation = 'multiply';
+   ctx.drawImage(src, box.x * sw, box.y * sh, box.w * sw, box.h * sh, 0, 0, CARD_W, CARD_H);
+   ctx.restore();
+   if(grayscale) applyGrayscale(ctx, targetCanvas.width, targetCanvas.height);
+ }
+
+ function getActivePageIndex(side){
+   if(manualCrops[side]) return manualCrops[side].pageIdx;
+   if(pdfDoc && autoMode) return Math.min(presets[selectedPreset][side].pageIdx || 0, pdfDoc.numPages - 1);
+   return side === 'front' ? frontIndex : backIndex;
+ }
+
+ async function renderSide(side){
+   const idx = getActivePageIndex(side);
+   const targetCanvas = side === 'front' ? front : back;
+   if(pdfDoc){
+     if(idx < 0 || idx >= pdfDoc.numPages) return;
+     const off = await getPdfPageCanvas(idx, pdfDoc, true, rotation);
+     renderCardToCanvas(off, targetCanvas, side, true);
+     showCanvas(side, true); $(side+'PageNum').textContent = idx + 1;
+     return;
+   }
+   if(pages[idx]){ renderCardToCanvas(pages[idx], targetCanvas, side, true); showCanvas(side, true); $(side+'PageNum').textContent = idx + 1; }
+   else showCanvas(side, false);
+ }
+ async function renderAll(){ await renderSide('front'); await renderSide('back'); }
+
+ function detectPersonPhotoBox(imgData){
+   const { width: w, height: h, data: d } = imgData;
+   const cols = 40, rows = 25, cw = w / cols, ch = h / rows;
+   const grid = new Float32Array(cols * rows);
+   for(let r = 0; r < rows; r++){
+     for(let c = 0; c < cols; c++){
+       if(r < 4 || r > 21){ grid[r*cols + c] = 0; continue; }
+       let midtone = 0, colored = 0, skin = 0, nonWhite = 0, total = 0;
+       for(let y = Math.floor(r*ch); y < Math.floor((r+1)*ch); y += 2){
+         for(let x = Math.floor(c*cw); x < Math.floor((c+1)*cw); x += 2){
+           const idx = (y*w + x)*4, R=d[idx], G=d[idx+1], B=d[idx+2];
+           const lum = 0.299*R + 0.587*G + 0.114*B, sat = Math.max(R,G,B) - Math.min(R,G,B);
+           total++;
+           if(lum < 230) nonWhite++;
+           if(lum > 30 && lum < 215) midtone++;
+           if(sat > 16 && lum < 235) colored++;
+           if(R > 75 && G > 40 && B > 20 && R > G && R > B && (R - G) > 10 && (R - B) > 15 && lum < 225) skin++;
+         }
+       }
+       const nw = nonWhite/(total||1), mr = midtone/(total||1), cr = colored/(total||1), sr = skin/(total||1);
+       grid[r*cols + c] = (nw > 0.50 && (mr > 0.30 || cr > 0.20 || sr > 0.12)) ? (nw + cr*1.5 + mr + sr*3.5) : 0;
+     }
+   }
+   const winW = 7, winH = 10;
+   let bestScore = 0, bestC = 1, bestR = 6;
+   for(let r = 4; r <= rows - winH - 2; r++){
+     for(let c = 0; c <= cols - winW; c++){
+       let sum = 0;
+       for(let dr = 0; dr < winH; dr++) for(let dc = 0; dc < winW; dc++) sum += grid[(r+dr)*cols + (c+dc)];
+       if(sum > bestScore){ bestScore = sum; bestC = c; bestR = r; }
+     }
+   }
+   if(bestScore < 16) return null;
+   let c1 = bestC, c2 = bestC + winW - 1, r1 = bestR, r2 = bestR + winH - 1;
+   const rowS = r => { let s=0; for(let c=c1;c<=c2;c++) s += grid[r*cols+c]; return s/(c2-c1+1); };
+   const colS = c => { let s=0; for(let r=r1;r<=r2;r++) s += grid[r*cols+c]; return s/(r2-r1+1); };
+   while(r1 > 4 && rowS(r1-1) > 0.6) r1--;
+   while(r2 < 21 && rowS(r2+1) > 0.6) r2++;
+   while(c1 > 0 && colS(c1-1) > 0.6) c1--;
+   while(c2 < cols-1 && colS(c2+1) > 0.6) c2++;
+   return { x: Math.floor(c1*cw), y: Math.floor(r1*ch), w: Math.ceil((c2-c1+1)*cw), h: Math.ceil((r2-r1+1)*ch) };
+ }
+
+ function getTargetCanvases(){ const t = $('targetSide').value; return t === 'front' ? [front] : (t === 'back' ? [back] : [front, back]); }
+
+ $('textBoldBtn').onclick=()=>{
+   const level = parseInt($('boldLevel').value, 10) || 2;
+   let applied = false;
+   getTargetCanvases().forEach(canvas=>{
+     if(!canvas.width) return;
+     applied = true;
+     const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+     const imgData = ctx.getImageData(0,0,w,h), d = imgData.data, copy = new Uint8ClampedArray(d);
+     const photoBox = detectPersonPhotoBox(imgData);
+     const isText = new Uint8Array(w * h);
+     for(let y = 2; y < h - 2; y++){
+       for(let x = 2; x < w - 2; x++){
+         if(photoBox && x >= photoBox.x && x <= photoBox.x + photoBox.w && y >= photoBox.y && y <= photoBox.y + photoBox.h) continue;
+         const idx = (y*w + x)*4, R=copy[idx], G=copy[idx+1], B=copy[idx+2];
+         if(Math.max(R,G,B) - Math.min(R,G,B) < 42 && (0.299*R + 0.587*G + 0.114*B) < 155){
+           let nearLight = false;
+           for(const [ox,oy] of [[-5,0],[5,0],[0,-5],[0,5],[-3,-3],[3,3]]){
+             const nx=x+ox, ny=y+oy;
+             if(nx>=0 && nx<w && ny>=0 && ny<h){
+               const nIdx=(ny*w+nx)*4;
+               if(0.299*copy[nIdx]+0.587*copy[nIdx+1]+0.114*copy[nIdx+2] > 175){ nearLight = true; break; }
+             }
+           }
+           if(nearLight) isText[y*w + x] = 1;
+         }
+       }
+     }
+     const darken = 1 + level * 0.35, radius = level >= 4 ? 2 : (level >= 2 ? 1 : 0);
+     for(let y = 2; y < h - 2; y++){
+       for(let x = 2; x < w - 2; x++){
+         const p = y*w + x, idx = p*4;
+         if(isText[p]){
+           d[idx]=Math.max(0,copy[idx]/darken); d[idx+1]=Math.max(0,copy[idx+1]/darken); d[idx+2]=Math.max(0,copy[idx+2]/darken);
+         } else if(radius > 0){
+           if(photoBox && x >= photoBox.x && x <= photoBox.x + photoBox.w && y >= photoBox.y && y <= photoBox.y + photoBox.h) continue;
+           if(isText[p-1] || (level>=3 && isText[p-w]) || (radius===2 && (isText[p+1] || isText[p+w]))){
+             const blend = level >= 4 ? 0.65 : 0.45;
+             d[idx]=Math.round(copy[idx]*(1-blend)); d[idx+1]=Math.round(copy[idx+1]*(1-blend)); d[idx+2]=Math.round(copy[idx+2]*(1-blend));
+           }
+         }
+       }
+     }
+     ctx.putImageData(imgData, 0, 0);
+   });
+   say(applied ? `Text Bold (Level ${level}) applied to text only.` : 'Load a PDF or image first.');
+ };
+
+ $('imageWhiteBtn').onclick=()=>{
+   const boost = settings.photoBright || 18;
+   let ok = false;
+   getTargetCanvases().forEach(canvas=>{
+     if(!canvas.width) return;
+     const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+     const imgData = ctx.getImageData(0,0,w,h), d = imgData.data;
+     const box = detectPersonPhotoBox(imgData);
+     if(!box) return;
+     ok = true;
+     const gamma = 1 - (boost / 120);
+     for(let y = Math.max(0,box.y); y < Math.min(h,box.y+box.h); y++){
+       for(let x = Math.max(0,box.x); x < Math.min(w,box.x+box.w); x++){
+         const idx = (y*w + x)*4;
+         d[idx]   = Math.min(255, Math.round(Math.pow(d[idx]/255, gamma)*255 + boost*0.45));
+         d[idx+1] = Math.min(255, Math.round(Math.pow(d[idx+1]/255, gamma)*255 + boost*0.45));
+         d[idx+2] = Math.min(255, Math.round(Math.pow(d[idx+2]/255, gamma)*255 + boost*0.45));
+       }
+     }
+     ctx.putImageData(imgData, 0, 0);
+   });
+   say(ok ? 'Person photo detected and brightened only.' : 'No person photo detected on selected side.');
+ };
+
+ async function renderPdfFilePairData(file, idx){
+   if(idx === currentPdfIdx && front.width){
+     return { fData: front.toDataURL('image/jpeg', settings.jpgQuality), bData: back.width ? back.toDataURL('image/jpeg', settings.jpgQuality) : front.toDataURL('image/jpeg', settings.jpgQuality) };
+   }
+   const bytes = await file.arrayBuffer(), password = $('pdfPassword').value.trim();
+   const doc = await pdfjsLib.getDocument({ data: bytes, password: password || undefined }).promise;
+   const presetRot = autoMode ? (presets[selectedPreset].rotation || 0) : rotation;
+   const fPageIdx = Math.min(presets[selectedPreset].front.pageIdx || 0, doc.numPages - 1);
+   const bPageIdx = Math.min(presets[selectedPreset].back.pageIdx || 0, doc.numPages - 1);
+   const fSrc = await getPdfPageCanvas(fPageIdx, doc, false, presetRot);
+   const bSrc = (bPageIdx === fPageIdx) ? fSrc : await getPdfPageCanvas(bPageIdx, doc, false, presetRot);
+   const fCan = document.createElement('canvas'), bCan = document.createElement('canvas');
+   renderCardToCanvas(fSrc, fCan, 'front', false); renderCardToCanvas(bSrc, bCan, 'back', false);
+   return { fData: fCan.toDataURL('image/jpeg', settings.jpgQuality), bData: bCan.toDataURL('image/jpeg', settings.jpgQuality) };
+ }
+
+ function writeCardPrintWindow(win, pairs, title, autoPrint){
+   let rowsHtml = pairs.map(p => `<div class="card-row"><div class="card-slot">${p.fData?`<img src="${p.fData}">`:''}</div><div class="card-slot">${p.bData?`<img src="${p.bData}">`:''}</div></div>`).join('');
+   win.document.open();
+   win.document.write(`<!DOCTYPE html><html><head><title>${title}</title><style>@page{size:A4 portrait;margin:6mm}body{margin:0;padding:6mm;background:#fff;display:flex;flex-direction:column;align-items:center;gap:${settings.cardGap}mm}.card-row{display:flex;gap:${settings.cardGap}mm;break-inside:avoid}.card-slot{width:${settings.cardW}mm;height:${settings.cardH}mm;border:.3mm solid #999;overflow:hidden}.card-slot img{width:100%;height:100%;object-fit:fill;display:block}</style></head><body>${rowsHtml}</body></html>`);
+   win.document.close();
+   if(autoPrint) win.onload = () => win.print();
+ }
+
+ async function openStackedPrintSheet(autoPrint = true){
+   if(!front.width && !back.width && !pdfFiles.length){ say('Load a PDF or image first.'); return; }
+   const win = window.open('', '_blank'); if(!win){ say('Allow pop-ups to print.'); return; }
+   win.document.write('<html><body style="font-family:Arial;padding:20px">Preparing print sheet…</body></html>');
+   const pairs = [];
+   if(pdfFiles.length > 1){
+     for(let i = 0; i < pdfFiles.length; i++){ try { pairs.push(await renderPdfFilePairData(pdfFiles[i], i)); } catch{} }
+   } else {
+     const fData = front.width ? front.toDataURL('image/jpeg', settings.jpgQuality) : '';
+     pairs.push({ fData, bData: back.width ? back.toDataURL('image/jpeg', settings.jpgQuality) : fData });
+   }
+   if(!pairs.length){ win.close(); return; }
+   writeCardPrintWindow(win, pairs, `Print Sheet (${pairs.length})`, autoPrint);
+ }
+
+ $('multiCardPrintBtn').onclick = () => {
+   if(!front.width && !back.width){ say('Load Front/Back card first.'); return; }
+   const count = parseInt($('multiCardCount').value, 10) || 5;
+   const fData = front.width ? front.toDataURL('image/jpeg', settings.jpgQuality) : '';
+   const bData = back.width ? back.toDataURL('image/jpeg', settings.jpgQuality) : fData;
+   const win = window.open('', '_blank'); if(!win){ say('Allow pop-ups to print.'); return; }
+   writeCardPrintWindow(win, Array.from({ length: count }, () => ({ fData, bData })), `${count} Card Print`, true);
+ };
+
+ $('printBtn').onclick = () => openStackedPrintSheet(true);
+ $('printBothBtn').onclick = () => openStackedPrintSheet(true);
+ $('printPreviewBtn').onclick = () => openStackedPrintSheet(false);
+
+ async function loadPdfAtIndex(idx){
+   if(!pdfFiles.length || idx < 0 || idx >= pdfFiles.length) return;
+   currentPdfIdx = idx; updatePdfNavUI();
+   const f = pdfFiles[currentPdfIdx];
+   pdfBytes = await f.arrayBuffer();
+   const password = $('pdfPassword').value.trim();
+   try{
+     pdfDoc = await pdfjsLib.getDocument({ data: pdfBytes, password: password || undefined }).promise;
+     Object.keys(pdfPageCache).forEach(k => delete pdfPageCache[k]);
+     pages = []; manualCrops = { front: null, back: null };
+     frontIndex = 0; backIndex = pdfDoc.numPages > 1 ? 1 : 0;
+     rotation = autoMode ? (presets[selectedPreset].rotation || 0) : 0;
+     updateRotateLabel(); grayscale = false; $('grayCheck').checked = false;
+     viewState.front = emptyView(); viewState.back = emptyView();
+     await renderAll();
+     $('pdfInfo').textContent = `[${currentPdfIdx+1}/${pdfFiles.length}] ${f.name} • ${pdfDoc.numPages}p`;
+     say(`Loaded PDF ${currentPdfIdx+1}/${pdfFiles.length} (${f.name}).`);
+   } catch(err){
+     pdfDoc = null; showCanvas('front', false); showCanvas('back', false);
+     say(err.name === 'PasswordException' ? `PDF "${f.name}" is password protected!` : `Error: ${err.message}`);
+   }
+ }
+
+ $('prevPdfBtn').onclick = () => { if(pdfFiles.length > 1) loadPdfAtIndex((currentPdfIdx - 1 + pdfFiles.length) % pdfFiles.length); };
+ $('nextPdfBtn').onclick = () => { if(pdfFiles.length > 1) loadPdfAtIndex((currentPdfIdx + 1) % pdfFiles.length); };
+
+ $('cardPresetSelect').onchange = e => {
+   selectedPreset = e.target.value; manualCrops = { front: null, back: null };
+   viewState.front = emptyView(); viewState.back = emptyView();
+   if(autoMode){ rotation = presets[selectedPreset].rotation || 0; updateRotateLabel(); Object.keys(pdfPageCache).forEach(k => delete pdfPageCache[k]); }
+   renderAll();
+ };
+
+ $('saveAutoFetchBtn').onclick = () => {
+   const fBox = getEffectiveNormalizedBox('front'), bBox = getEffectiveNormalizedBox('back');
+   presets[selectedPreset] = {
+     rotation: rotation,
+     front: { pageIdx: getActivePageIndex('front'), x: fBox.x, y: fBox.y, w: fBox.w, h: fBox.h },
+     back:  { pageIdx: getActivePageIndex('back'),  x: bBox.x, y: bBox.y, w: bBox.w, h: bBox.h }
+   };
+   localStorage.setItem('acm_autofetch_presets', JSON.stringify(presets));
+   manualCrops = { front: null, back: null }; viewState.front = emptyView(); viewState.back = emptyView();
+   autoMode = true; $('autoModeBtn').classList.add('active'); $('autoModeBtn').textContent = 'AUTO MODE: ON';
+   renderAll(); say('Saved Auto-Fetch details + Rotation!');
+ };
+
+ $('autoModeBtn').onclick = () => {
+   autoMode = !autoMode; manualCrops = { front: null, back: null };
+   $('autoModeBtn').classList.toggle('active', autoMode);
+   $('autoModeBtn').textContent = autoMode ? 'AUTO MODE: ON' : 'AUTO MODE: OFF';
+   if(autoMode){ rotation = presets[selectedPreset].rotation || 0; updateRotateLabel(); Object.keys(pdfPageCache).forEach(k => delete pdfPageCache[k]); }
+   viewState.front = emptyView(); viewState.back = emptyView(); renderAll();
+ };
+
+ root.querySelectorAll('.arrow-btn').forEach(btn=>{
+   btn.onclick=()=>{
+     const side = btn.dataset.side, dir = btn.dataset.dir, step = (parseFloat($('nudgeStep').value)||0.6)/100;
+     if(dir==='left') viewState[side].dx += step; if(dir==='right') viewState[side].dx -= step;
+     if(dir==='up') viewState[side].dy += step; if(dir==='down') viewState[side].dy -= step;
+     activeSide = side; renderSide(side);
+   };
+ });
+ root.querySelectorAll('.stretch-btn').forEach(btn=>{
+   btn.onclick=()=>{
+     const side = btn.dataset.side, edge = btn.dataset.edge, dir = parseInt(btn.dataset.val,10), step = (parseFloat($('nudgeStep').value)||0.6)/100;
+     if(edge==='left') viewState[side].sL += dir*step; if(edge==='right') viewState[side].sR += dir*step;
+     if(edge==='top') viewState[side].sT += dir*step; if(edge==='bottom') viewState[side].sB += dir*step;
+     activeSide = side; renderSide(side);
+   };
+ });
+ root.querySelectorAll('.zoom-mini').forEach(btn=>{
+   btn.onclick=()=>{
+     const side = btn.dataset.side; activeSide = side;
+     if(btn.dataset.reset){ viewState[side] = emptyView(); renderSide(side); return; }
+     const zStep = (parseInt($('zoomStep').value,10)||5)/100;
+     if(btn.dataset.zoom==='in') viewState[side].zoom = Math.min(4, viewState[side].zoom + zStep);
+     if(btn.dataset.zoom==='out') viewState[side].zoom = Math.max(0.3, viewState[side].zoom - zStep);
+     renderSide(side);
+   };
+ });
+ $('zoomInBtn').onclick=()=>{ viewState[activeSide].zoom = Math.min(4, viewState[activeSide].zoom + (parseInt($('zoomStep').value,10)||5)/100); renderSide(activeSide); };
+ $('zoomOutBtn').onclick=()=>{ viewState[activeSide].zoom = Math.max(0.3, viewState[activeSide].zoom - (parseInt($('zoomStep').value,10)||5)/100); renderSide(activeSide); };
+ root.querySelectorAll('input[name="cardBg"]').forEach(r => r.onchange = e => { selectedBg = e.target.value; renderAll(); });
+
+ // MANUAL CROP
+ let cropModalPage = 0, cropTarget = 'front', tempCrops = { front: null, back: null };
+ const mCanvas = $('manualCropCanvas'), mCtx = mCanvas.getContext('2d');
+ function updateCropRectVisuals(){
+   [['front',$('frontSelRect')],['back',$('backSelRect')]].forEach(([side,el])=>{
+     const c = tempCrops[side];
+     if(c && c.pageIdx === cropModalPage){ el.style.display='block'; el.style.left=(c.x*100)+'%'; el.style.top=(c.y*100)+'%'; el.style.width=(c.w*100)+'%'; el.style.height=(c.h*100)+'%'; }
+     else el.style.display='none';
+   });
+ }
+ async function renderManualCropModalPage(){
+   $('cropPageLabel').textContent = cropModalPage + 1;
+   if(pdfDoc){ const off = await getPdfPageCanvas(cropModalPage, pdfDoc, true, rotation); mCanvas.width=off.width; mCanvas.height=off.height; mCtx.drawImage(off,0,0); }
+   else if(pages[cropModalPage]){ const im=pages[cropModalPage]; mCanvas.width=im.naturalWidth||im.width; mCanvas.height=im.naturalHeight||im.height; mCtx.drawImage(im,0,0); }
+   updateCropRectVisuals();
+ }
+ $('manualCropBtn').onclick = async () => {
+   if(!pdfDoc && !pages.length){ say('Open a PDF or image first.'); return; }
+   cropModalPage = getActivePageIndex('front'); cropTarget = 'front';
+   tempCrops = { front: manualCrops.front?{...manualCrops.front}:null, back: manualCrops.back?{...manualCrops.back}:null };
+   $('selectFrontCropBtn').classList.add('active'); $('selectBackCropBtn').classList.remove('active');
+   $('manualCropModal').classList.add('open'); await renderManualCropModalPage();
+ };
+ $('selectFrontCropBtn').onclick = () => { cropTarget='front'; $('selectFrontCropBtn').classList.add('active'); $('selectBackCropBtn').classList.remove('active'); };
+ $('selectBackCropBtn').onclick  = () => { cropTarget='back';  $('selectBackCropBtn').classList.add('active');  $('selectFrontCropBtn').classList.remove('active'); };
+ $('cropPrevPageBtn').onclick = () => { const t=pdfDoc?pdfDoc.numPages:pages.length; if(t>1){ cropModalPage=(cropModalPage-1+t)%t; renderManualCropModalPage(); } };
+ $('cropNextPageBtn').onclick = () => { const t=pdfDoc?pdfDoc.numPages:pages.length; if(t>1){ cropModalPage=(cropModalPage+1)%t; renderManualCropModalPage(); } };
+ $('clearCropsBtn').onclick = () => { tempCrops={front:null,back:null}; updateCropRectVisuals(); };
+ $('cancelManualCropBtn').onclick = () => $('manualCropModal').classList.remove('open');
+ $('applyManualCropBtn').onclick = () => {
+   manualCrops.front = tempCrops.front?{...tempCrops.front}:null; manualCrops.back = tempCrops.back?{...tempCrops.back}:null;
+   viewState.front=emptyView(); viewState.back=emptyView(); $('manualCropModal').classList.remove('open'); renderAll();
+ };
+ (()=>{
+   const wrap = $('cropCanvasWrap'); let dragging=false, sx=0, sy=0;
+   wrap.addEventListener('mousedown', e => { const r=mCanvas.getBoundingClientRect(); sx=(e.clientX-r.left)/r.width; sy=(e.clientY-r.top)/r.height; dragging=true; tempCrops[cropTarget]={pageIdx:cropModalPage,x:sx,y:sy,w:0,h:0}; updateCropRectVisuals(); });
+   window.addEventListener('mousemove', e => { if(!dragging) return; const r=mCanvas.getBoundingClientRect(); const cx=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)), cy=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)); tempCrops[cropTarget]={pageIdx:cropModalPage,x:Math.min(sx,cx),y:Math.min(sy,cy),w:Math.abs(cx-sx),h:Math.abs(cy-sy)}; updateCropRectVisuals(); });
+   window.addEventListener('mouseup', () => { if(!dragging) return; dragging=false; const c=tempCrops[cropTarget]; if(c && (c.w<0.02||c.h<0.02)){ tempCrops[cropTarget]=null; updateCropRectVisuals(); } });
+ })();
+
+ // PASSPORT PHOTO STUDIO
+ let psCropper=null, psFiles=[], psCurrent=0, psPhotos=[];
+ const psSlider=$('psBrightness'), psCropImg=$('psCropImage'), psOutput=$('psOutput');
+ $('openPhotoStudioBtn').onclick = () => $('photoStudioModal').classList.add('open');
+ $('sidePhotoStudioBtn').onclick = () => $('photoStudioModal').classList.add('open');
+ $('closePhotoStudioBtn').onclick = () => $('photoStudioModal').classList.remove('open');
+ psSlider.oninput = () => { $('psBval').textContent=parseFloat(psSlider.value).toFixed(1); psCropImg.style.filter=`brightness(${psSlider.value})`; };
+ $('psImageInput').onchange = e => { psFiles=[...e.target.files]; psPhotos=[]; psCurrent=0; psOutput.innerHTML=''; if(psFiles.length) psLoadImage(); };
+ function psLoadImage(){
+   $('psStatus').textContent=`Cropping photo ${psCurrent+1} of ${psFiles.length}…`;
+   const r=new FileReader();
+   r.onload=ev=>{ psCropImg.src=ev.target.result; psCropImg.style.filter=`brightness(${psSlider.value})`; if(psCropper) psCropper.destroy(); psCropper=new Cropper(psCropImg,{aspectRatio:3.33/4.78,viewMode:1}); };
+   r.readAsDataURL(psFiles[psCurrent]);
+ }
+ function psGenerateSheet(){
+   if(!psPhotos.length) return;
+   psOutput.innerHTML='';
+   const total=parseInt($('psCopyOption').value,10)||36;
+   const sheet=document.createElement('div');
+   sheet.className='photo-sheet '+(total===48?'grid-48':'grid-standard');
+   sheet.id='photoPDF';
+   let p=0;
+   for(let i=0;i<total;i++){ const img=document.createElement('img'); img.className='passport-photo'; img.src=psPhotos[p]; sheet.appendChild(img); p=(p+1)%psPhotos.length; }
+   psOutput.appendChild(sheet);
+   $('psStatus').textContent=`Sheet ready: ${total} copies generated.`;
+ }
+ $('psCopyOption').onchange = () => { if(psPhotos.length) psGenerateSheet(); };
+ $('psCropBtn').onclick = () => {
+   if(!psCropper) return;
+   const w=Math.round((3.33/2.54)*300), h=Math.round((4.78/2.54)*300);
+   const c=psCropper.getCroppedCanvas({width:w,height:h}), t=document.createElement('canvas');
+   t.width=w; t.height=h; const x=t.getContext('2d'); x.filter=`brightness(${psSlider.value})`; x.drawImage(c,0,0);
+   psPhotos.push(t.toDataURL('image/jpeg',1)); psCurrent++;
+   if(psCurrent<psFiles.length) psLoadImage();
+   else { if(psCropper){psCropper.destroy();psCropper=null;} psCropImg.removeAttribute('src'); psGenerateSheet(); }
+ };
+ $('psDownloadPdfBtn').onclick = () => {
+   const el=$('photoPDF'); if(!el) return;
+   html2pdf().set({margin:0.4,filename:'Passport_Photos.pdf',image:{type:'jpeg',quality:1},html2canvas:{scale:3},jsPDF:{unit:'cm',format:'a4'}}).from(el).save();
+ };
+ $('psPrintBtn').onclick = () => {
+   const el=$('photoPDF'); if(!el) return;
+   const total=parseInt($('psCopyOption').value,10)||36, win=window.open('','_blank'); if(!win) return;
+   const gridCss=total===48?'width:19.84cm;grid-template-columns:repeat(8,2.48cm);grid-auto-rows:3.56cm;':'width:20cm;grid-template-columns:repeat(6,3.33cm);grid-auto-rows:4.78cm;';
+   win.document.write(`<!DOCTYPE html><html><head><title>Passport Photo Print</title><style>@page{size:A4 portrait;margin:0.4cm}body{margin:0;padding:0;background:#fff}.photo-sheet{display:grid;margin:auto;${gridCss}}.passport-photo{width:100%;height:100%;object-fit:cover;border:1px solid #fff;box-sizing:border-box;display:block}</style></head><body>${el.outerHTML}</body></html>`);
+   win.document.close(); win.onload=()=>win.print();
+ };
+ $('psClearBtn').onclick = () => { if(psCropper){psCropper.destroy();psCropper=null;} psCropImg.removeAttribute('src'); psFiles=[]; psPhotos=[]; psCurrent=0; psOutput.innerHTML=''; $('psImageInput').value=''; };
+
+ // OPEN FILES & STANDARD
+ function loadImageFile(file){ return new Promise((res,rej)=>{ let im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=URL.createObjectURL(file); }); }
+ $('openPdfBtn').onclick=()=> $('pdfInput').click();
+ $('openImagesBtn').onclick=()=> $('imageInput').click();
+ $('pdfInput').onchange=async e=>{ const fs=[...e.target.files]; if(!fs.length) return; pdfFiles=fs; await loadPdfAtIndex(0); e.target.value=''; };
+ $('imageInput').onchange=async e=>{
+   const fs=[...e.target.files]; if(!fs.length) return;
+   pdfDoc=null; pdfFiles=[]; currentPdfIdx=-1; updatePdfNavUI(); pages=[]; manualCrops={front:null,back:null};
+   for(const f of fs){ try{ pages.push(await loadImageFile(f)); }catch{} }
+   frontIndex=0; backIndex=Math.min(1,pages.length-1); viewState.front=emptyView(); viewState.back=emptyView();
+   await renderAll(); $('pdfInfo').textContent=fs.length+' image(s) loaded'; e.target.value='';
+ };
+
+ $('settingBtn').onclick=()=>{ $('setCardW').value=settings.cardW; $('setCardH').value=settings.cardH; $('setCardGap').value=settings.cardGap; $('setPhotoBright').value=settings.photoBright; $('setJpgQuality').value=settings.jpgQuality; $('settingsModal').classList.add('open'); };
+ $('closeSettingsBtn').onclick=()=> $('settingsModal').classList.remove('open');
+ $('saveSettingsBtn').onclick=()=>{
+   settings.cardW=parseFloat($('setCardW').value)||85.6; settings.cardH=parseFloat($('setCardH').value)||54;
+   settings.cardGap=parseFloat($('setCardGap').value)||3; settings.photoBright=parseInt($('setPhotoBright').value,10)||18;
+   settings.jpgQuality=Math.min(1,Math.max(0.5,parseFloat($('setJpgQuality').value)||0.95));
+   localStorage.setItem('acm_settings',JSON.stringify(settings)); $('settingsModal').classList.remove('open'); say('Settings saved.');
+ };
+ $('resetPresetsBtn').onclick=()=>{ localStorage.removeItem('acm_autofetch_presets'); presets=JSON.parse(JSON.stringify(FACTORY_PRESETS)); rotation=0; updateRotateLabel(); manualCrops={front:null,back:null}; viewState.front=emptyView(); viewState.back=emptyView(); Object.keys(pdfPageCache).forEach(k=>delete pdfPageCache[k]); renderAll(); $('settingsModal').classList.remove('open'); };
+
+ function changeIndex(side,delta){
+   manualCrops[side]=null;
+   if(pdfDoc){ let n=pdfDoc.numPages; if(side==='front') frontIndex=(frontIndex+delta+n)%n; else backIndex=(backIndex+delta+n)%n; if(autoMode) presets[selectedPreset][side].pageIdx=(side==='front'?frontIndex:backIndex); }
+   else if(pages.length){ if(side==='front') frontIndex=(frontIndex+delta+pages.length)%pages.length; else backIndex=(backIndex+delta+pages.length)%pages.length; }
+   renderSide(side);
+ }
+ $('frontPrev').onclick=()=>changeIndex('front',-1); $('frontNext').onclick=()=>changeIndex('front',1);
+ $('backPrev').onclick=()=>changeIndex('back',-1); $('backNext').onclick=()=>changeIndex('back',1);
+ $('frontViewport').onclick=()=>activeSide='front'; $('backViewport').onclick=()=>activeSide='back';
+ $('flipBtn').onclick=()=>{ [frontIndex,backIndex]=[backIndex,frontIndex]; [manualCrops.front,manualCrops.back]=[manualCrops.back,manualCrops.front]; [viewState.front,viewState.back]=[viewState.back,viewState.front]; renderAll(); };
+ $('rotateBtn').onclick=()=>{ rotation=(rotation+90)%360; updateRotateLabel(); Object.keys(pdfPageCache).forEach(k=>delete pdfPageCache[k]); renderAll(); };
+ $('resetBtn').onclick=()=>{ rotation=autoMode?(presets[selectedPreset].rotation||0):0; updateRotateLabel(); grayscale=false; $('grayCheck').checked=false; manualCrops={front:null,back:null}; viewState.front=emptyView(); viewState.back=emptyView(); selectedBg='original'; root.querySelector('input[name="cardBg"][value="original"]').checked=true; Object.keys(pdfPageCache).forEach(k=>delete pdfPageCache[k]); renderAll(); };
+ $('grayBtn').onclick=()=>{ grayscale=!grayscale; $('grayCheck').checked=grayscale; renderAll(); };
+ $('grayCheck').onchange=e=>{ grayscale=e.target.checked; renderAll(); };
+ function saveCanvas(canvas,name){ if(!canvas.width) return; let a=document.createElement('a'); a.download=name+'.jpg'; a.href=canvas.toDataURL('image/jpeg',settings.jpgQuality); a.click(); }
+ $('saveFrontBtn').onclick=()=>saveCanvas(front,'Card_Front'); $('saveBackBtn').onclick=()=>saveCanvas(back,'Card_Back');
+ $('clearBtn').onclick=()=>{ pdfDoc=null; pdfFiles=[]; currentPdfIdx=-1; updatePdfNavUI(); pages=[]; frontIndex=backIndex=0; manualCrops={front:null,back:null}; Object.keys(pdfPageCache).forEach(k=>delete pdfPageCache[k]); renderAll(); $('pdfInfo').textContent='No PDF loaded'; };
+ $('resetAllBtn').onclick=$('clearBtn').onclick;
+ $('downloadPdfBtn').onclick=()=>{ if(!pdfBytes) return; let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([pdfBytes],{type:'application/pdf'})); a.download=(pdfFiles[currentPdfIdx]&&pdfFiles[currentPdfIdx].name)||'original.pdf'; a.click(); };
+
+ showCanvas('front',false); showCanvas('back',false); updatePdfNavUI(); updateRotateLabel();
+})();
+</script>
+</body>
+</html>
